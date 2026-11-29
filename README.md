@@ -64,7 +64,7 @@ docker compose up         # disponible à partir du squelette (semaine 2)
 
 | Membre | Rôle |
 |---|---|
-| [Nom 1] | Agent et outils |
-| [Nom 2] | Politiques |
-| [Nom 3] | Passerelle et infrastructure |
-| [Nom 4] | Évaluation et rapport |
+|  | Agent et outils |
+|  | Politiques |
+| | Passerelle et infrastructure |
+|  | Évaluation et rapport |
