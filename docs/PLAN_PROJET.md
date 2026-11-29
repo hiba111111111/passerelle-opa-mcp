@@ -35,7 +35,7 @@
 | Élément | Choix | Justification |
 |---|---|---|
 | Moteur de politiques | **Open Policy Agent (Rego)** | Serveur REST prêt à l'emploi (image Docker officielle), `opa test` intégré pour les tests unitaires (F7) avec couverture, rechargement à chaud des politiques (A3), documentation abondante. Cedar reste une alternative crédible (typage, analyse) mais demande plus d'intégration côté Python. |
-| Outils | **Serveur(s) MCP en Python**, SDK officiel `mcp` (FastMCP) | Proposé par le cahier des charges ; transport HTTP (streamable HTTP) pour qu'une passerelle puisse s'intercaler. |
+| Outils | **Serveur(s) MCP en Python**, SDK officiel `mcp` 2.3.0 (`MCPServer`) | Proposé par le cahier des charges ; transport HTTP (streamable HTTP) pour qu'une passerelle puisse s'intercaler. |
 | Agent | **LangGraph** + adaptateurs MCP (`langchain-mcp-adapters`) | Proposé par le cahier des charges, gestion native des appels d'outils. |
 | LLM | **Ollama** en local (ex. `qwen2.5:7b-instruct` ou `llama3.1:8b`, bon support du *tool calling*) | N4 – coût nul ; température 0 et graine fixée (N1). |
 | Passerelle | **Python (FastAPI / proxy MCP)** | Point d'application (PEP) : intercepte `tools/call`, construit l'entrée, interroge OPA (PDP), applique la décision. |

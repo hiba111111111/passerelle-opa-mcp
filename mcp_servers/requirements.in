@@ -1,0 +1,3 @@
+# Dépendances directes. Les versions exactes de toutes les dépendances
+# (directes et indirectes) sont figées dans requirements.txt (exigence N1).
+mcp==2.3.0

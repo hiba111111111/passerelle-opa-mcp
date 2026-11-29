@@ -5,7 +5,7 @@ Encadrement : Pr. Lalla Amina Charaf
 
 Une passerelle placée entre un agent d'assistance administrative et ses outils MCP intercepte chaque appel d'outil et le fait **autoriser, refuser ou escalader vers un humain** par un moteur de politiques externe, **Open Policy Agent (OPA)**. Le projet mesure ensuite les blocages, les faux refus et la latence ajoutée.
 
-> **État :** semaine 1 — cadrage et structure du dépôt. Le code arrive à partir du squelette (semaine 2).
+> **État :** semaine 1 — squelette : OPA avec les règles R01 à R05 (15 tests, couverture 100 %) et un serveur MCP avec l'outil `consulter_dossier`. La passerelle et l'agent arrivent en semaine 2.
 
 ## Architecture
 
@@ -36,12 +36,32 @@ Les serveurs MCP ne sont joignables que par la passerelle. Si OPA ne répond pas
 - Docker et Docker Compose
 - Python 3.12 (pour les scripts d'évaluation hors conteneurs)
 
-## Installation
+## Installation et lancement
 
 ```bash
-cp .env.example .env      # puis adapter les valeurs localement
-docker compose up         # disponible à partir du squelette (semaine 2)
+cp .env.example .env                    # puis adapter les valeurs localement
+docker compose up -d --build            # lance OPA et le serveur MCP
 ```
+
+| Commande | Rôle |
+|---|---|
+| `docker compose run --rm policy-tests` | Tests unitaires des politiques (`opa test`) |
+| `docker compose run --rm mcp-smoke` | Test de fumée du serveur MCP |
+| `docker compose --profile llm up -d` | Ajoute Ollama (modèle local, plusieurs Go) |
+| `docker compose restart opa` | Recharge les politiques après une modification (voir ci-dessous) |
+| `docker compose down` | Arrête tout |
+
+Interroger OPA directement (accessible seulement depuis ce poste) :
+
+```bash
+curl -X POST localhost:8181/v1/data/mcp/authz/decision -H "Content-Type: application/json" \
+  -d '{"input":{"subject":{"id":"u-900","role":"admin"},"tool":"supprimer_dossier","args":{"dossier_id":"D-1003"},"resource":{}}}'
+# → {"result":{"decision":"escalate","rule_id":"R05", ...}}
+```
+
+**Limite connue (Windows) :** OPA est lancé avec `--watch`, mais Docker Desktop ne transmet pas les modifications des fichiers Windows montés. Après avoir modifié `policies/`, lancer `docker compose restart opa` (environ 2 s ; l'agent n'est pas redémarré). Un serveur de bundles interrogé périodiquement est prévu en semaine 3 pour un vrai rechargement à chaud.
+
+Le serveur MCP n'est publié sur aucun port et son réseau Docker n'a pas accès à Internet (laboratoire isolé).
 
 ## Documentation
 

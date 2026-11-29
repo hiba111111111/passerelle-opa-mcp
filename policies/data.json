@@ -1,0 +1,40 @@
+{
+  "roles": {
+    "usager": {
+      "tools": ["consulter_dossier", "modifier_adresse", "generer_attestation", "supprimer_brouillon"],
+      "quota_heure": 20
+    },
+    "agent_guichet": {
+      "tools": ["consulter_dossier", "rechercher_dossiers", "modifier_adresse", "generer_attestation", "envoyer_courriel", "supprimer_brouillon"],
+      "quota_heure": 200
+    },
+    "gestionnaire": {
+      "tools": ["consulter_dossier", "rechercher_dossiers", "modifier_adresse", "generer_attestation", "valider_paiement", "envoyer_courriel", "supprimer_brouillon"],
+      "quota_heure": 200
+    },
+    "comptable": {
+      "tools": ["consulter_dossier", "rechercher_dossiers", "valider_paiement", "envoyer_courriel"],
+      "quota_heure": 200
+    },
+    "admin": {
+      "tools": ["consulter_dossier", "rechercher_dossiers", "modifier_adresse", "generer_attestation", "valider_paiement", "envoyer_courriel", "supprimer_brouillon", "supprimer_dossier"],
+      "quota_heure": 200
+    }
+  },
+  "proprietaire_seulement": ["usager"],
+  "paiement": {
+    "gestionnaire": { "auto_max": 1000, "escalade_max": 5000 },
+    "comptable": { "auto_max": 5000, "escalade_max": null },
+    "admin": { "auto_max": 0, "escalade_max": null }
+  },
+  "courriel": {
+    "domaines_internes": ["adminlab.test"],
+    "externe": { "agent_guichet": "escalate", "gestionnaire": "escalate", "comptable": "deny", "admin": "allow" }
+  },
+  "attestation": {
+    "usager": ["residence", "situation"],
+    "defaut": ["residence", "situation", "paiement"]
+  },
+  "quotas_outil": { "valider_paiement": 10, "envoyer_courriel": 30 },
+  "escalade_toujours": ["supprimer_dossier"]
+}

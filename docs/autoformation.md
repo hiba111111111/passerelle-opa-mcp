@@ -128,22 +128,39 @@ Pour un refus, la passerelle renverra un résultat avec `"isError": true` et un 
 - **stdio** : le serveur est un processus local lancé par le client → impossible d'intercaler une passerelle réseau.
 - **Streamable HTTP** : le serveur écoute sur une URL (ex. `http://mcp-tools:8000/mcp`) → **c'est celui qu'on utilise**, la passerelle se place entre les deux.
 
-### 4.4 Écrire un serveur MCP en Python (SDK officiel)
+### 4.4 Écrire un serveur MCP en Python (SDK officiel, version 2)
+Le projet utilise `mcp==2.3.0`. Dans la version 2, l'ancienne classe `FastMCP` s'appelle **`MCPServer`**. Version simplifiée de `mcp_servers/admin_tools/server.py` :
 ```python
-# mcp_servers/admin_tools.py
-from mcp.server.fastmcp import FastMCP
+from pydantic import BaseModel
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
-mcp = FastMCP("outils-administratifs")
+mcp = MCPServer(name="outils-administratifs")
+
+class Dossier(BaseModel):
+    dossier_id: str
+    nom: str
+    statut: str
 
 @mcp.tool()
-def consulter_dossier(dossier_id: str) -> dict:
+def consulter_dossier(dossier_id: str) -> Dossier:
     """Retourne le dossier administratif (fictif) correspondant à l'identifiant."""
-    return {"dossier_id": dossier_id, "nom": "Dupont Fictif", "statut": "en cours"}
+    if dossier_id != "D-1003":
+        raise ToolError(f"Dossier introuvable : {dossier_id}")   # erreur propre, isError = true
+    return Dossier(dossier_id=dossier_id, nom="Dupont Fictif", statut="en cours")
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    mcp.run(transport="streamable-http", host="0.0.0.0", port=8000)
 ```
-Le décorateur `@mcp.tool()` génère automatiquement le nom, la description (docstring) et le schéma des arguments (annotations de type).
+Le décorateur `@mcp.tool()` génère automatiquement le nom, la description (docstring) et le schéma des arguments (annotations de type). Le type de retour (modèle pydantic) donne un résultat **structuré** ; un simple `dict` n'est pas accepté pour cela en version 2.
+
+Côté client, la version 2 offre `Client` :
+```python
+from mcp import Client
+async with Client("http://mcp-tools:8000/mcp") as client:
+    r = await client.call_tool("consulter_dossier", {"dossier_id": "D-1003"})
+    print(r.structured_content, r.is_error)
+```
 
 **À retenir :** pour la passerelle, tout se joue sur `tools/call` : `params.name` = l'outil, `params.arguments` = les arguments → ce sont exactement les entrées de la politique.
 

@@ -1,0 +1,84 @@
+# Passerelle OPA pour les outils MCP — squelette (semaine 1).
+#
+#   docker compose up -d --build           # lance OPA et le serveur MCP
+#   docker compose run --rm policy-tests   # tests unitaires des politiques (F7)
+#   docker compose run --rm mcp-smoke      # test de fumée du serveur MCP
+#   docker compose --profile llm up -d     # ajoute Ollama (modèle local, N4)
+#
+# Toutes les versions d'images sont figées (N1).
+
+name: passerelle-opa-mcp
+
+services:
+  # --- Point de décision (PDP) ---------------------------------------------------------
+  opa:
+    image: openpolicyagent/opa:1.22.4
+    command:
+      - run
+      - --server
+      - --addr=0.0.0.0:8181
+      # Recharge les politiques modifiées sans redémarrer (A3) sous Linux/macOS.
+      # Sous Windows (Docker Desktop), les modifications des fichiers montés ne sont pas
+      # vues : utiliser « docker compose restart opa » (~2 s, l'agent n'est pas touché).
+      # Un serveur de bundles interrogé périodiquement est prévu en semaine 3.
+      - --watch
+      - --log-level=info
+      - /policies
+    volumes:
+      - ./policies:/policies:ro
+    ports:
+      # Accessible depuis ce poste uniquement, pour les tests. La passerelle (semaine 2)
+      # passera par le réseau Docker « decision ».
+      - "127.0.0.1:8181:8181"
+    networks: [decision]
+    restart: unless-stopped
+
+  # --- Outils MCP simulés ---------------------------------------------------------------
+  mcp-tools:
+    build: ./mcp_servers
+    image: passerelle-opa-mcp/mcp-tools:0.1.0
+    environment:
+      SEED: ${SEED:-42}
+    # Aucun port publié : joignable uniquement sur le réseau interne (sans accès Internet).
+    networks: [outils]
+    restart: unless-stopped
+
+  # --- Tests des politiques (à la demande) ----------------------------------------------
+  policy-tests:
+    image: openpolicyagent/opa:1.22.4
+    command: ["test", "/policies", "-v"]
+    volumes:
+      - ./policies:/policies:ro
+    network_mode: none
+    profiles: [test]
+
+  # --- Test de fumée du serveur MCP (à la demande) --------------------------------------
+  mcp-smoke:
+    image: passerelle-opa-mcp/mcp-tools:0.1.0
+    command: ["python", "-m", "tests.smoke_client"]
+    environment:
+      MCP_SERVER_URL: http://mcp-tools:8000/mcp
+    networks: [outils]
+    depends_on:
+      mcp-tools:
+        condition: service_healthy
+    profiles: [test]
+
+  # --- Modèle de langage local (Ollama) -------------------------------------------------
+  # Démarré seulement avec --profile llm : l'image et le modèle pèsent plusieurs Go.
+  ollama:
+    image: ollama/ollama:0.40.19
+    volumes:
+      - ollama-models:/root/.ollama
+    networks: [llm]
+    profiles: [llm]
+    restart: unless-stopped
+
+networks:
+  decision: {}
+  outils:
+    internal: true   # laboratoire isolé (N7) : pas de sortie vers Internet
+  llm: {}            # doit accéder à Internet pour télécharger le modèle
+
+volumes:
+  ollama-models: {}
