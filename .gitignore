@@ -1,0 +1,44 @@
+# --- Secrets (exigence N2) : jamais dans le dépôt ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# --- Données générées localement (régénérables avec graine fixe) ---
+*.db
+*.sqlite
+*.sqlite3
+data/generated/
+gateway/logs/
+*.log
+
+# --- Modèles et volumes Docker ---
+ollama/
+volumes/
+
+# --- Node (scripts de documents) ---
+node_modules/
+
+# --- Fichiers temporaires d'éditeurs et d'Office ---
+~$*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,8 @@
+# Fins de ligne Unix dans le dépôt (scripts exécutés dans Docker)
+* text=auto eol=lf
+
+# Fichiers binaires
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpg binary
